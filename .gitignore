@@ -1,0 +1,58 @@
+# === Unity generated folders (DO NOT TRACK) ===
+Library/
+Temp/
+Obj/
+Logs/
+Finished Logs/
+completed-logs/
+old/
+UserSettings/
+MemoryCaptures/
+Snapshots/
+
+Builds/
+
+# === IDE / Editor specific ===
+.vscode/
+*.code-workspace
+.idea/
+
+# === OS specific ===
+.DS_Store
+Thumbs.db
+
+# === Unity / IDE auto-generated files ===
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.tmp
+
+# === Crash/Profiler dumps ===
+*.log
+
+# === Runtime / editor tool outputs ===
+SimulationLogs/
+SpawnScenarios/
+topology-analysis/
+Scenarios' starting positions/
+
+# === Python (vllm-proxy) ===
+__pycache__/
+*.pyc
+*.pyo
+
+# === Unity build outputs ===
+ExportedObj/
+*.apk
+*.aab
+*.app
+
+# === Visual Studio ===
+.vs/
+
