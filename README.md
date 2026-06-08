@@ -87,23 +87,6 @@ For multi-map batch runs, use `Launcher.unity`.
 
 ---
 
-## Evaluation
-
-```bash
-# Main evaluation — one row per run
-python evaluate_runs.py Logs/
-
-# Per-spawn-difficulty breakdown
-python evaluate_by_difficulty.py Logs/
-
-# Filter by name substring
-python evaluate_runs.py Logs/ --filter "qwen3"
-```
-
-Key output columns: `success_%`, `saved`, `failed`, `steps_mean`, `danger_%`, `op_rep_%`, `invalid_cmd_%`.
-
----
-
 ## Project Structure
 
 ```
