@@ -32,6 +32,7 @@ Thumbs.db
 *.svd
 *.pdb
 *.tmp
+*.meta
 
 # === Crash/Profiler dumps ===
 *.log
