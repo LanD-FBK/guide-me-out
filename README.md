@@ -1,13 +1,5 @@
 # Guide Me Out
 
-**A Framework to Benchmark VLM Operators Communication in Crisis Scenarios**
-
-*Giacomo Gonella, Stefano Menini, Marco Guerini*
-*Fondazione Bruno Kessler — University of Trento*
-`{ggonella, menini, guerini}@fbk.eu`
-
----
-
 ## Overview
 
 Crisis response requires spatially grounded, time-critical communication. This repository is the codebase for the paper *Guide Me Out*, which introduces a simulation-based benchmarking framework for evaluating **Vision-Language Models (VLMs) as AI operators** tasked with guiding civilian agents through simulated urban evacuations.
