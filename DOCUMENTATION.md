@@ -48,11 +48,11 @@ civilian-simulation-anonymized/
 ├── Assets/
 │   ├── Scenes/                  # Active map scenes + Launcher
 │   │   ├── Launcher.unity       # Multi-scene batch orchestrator
-│   │   ├── Easy_1_rand.unity    # Easy map (randomized waypoint names)
-│   │   ├── Medium_1_rand.unity  # Medium map
-│   │   ├── Hard_1_rand.unity    # Hard map
-│   │   ├── Easy_2_rand.unity    # Synthetic easy (2 threats)
-│   │   ├── Easy_3_rand.unity    # Synthetic easy (3 threats)
+│   │   ├── Easy_1_rand.unity
+│   │   ├── Medium_1_rand.unity
+│   │   ├── Hard_1_rand.unity
+│   │   ├── Easy_2_rand.unity
+│   │   ├── Easy_3_rand.unity
 │   │   ├── Medium_2_rand.unity
 │   │   ├── Medium_3_rand.unity
 │   │   ├── Hard_2_rand.unity
@@ -63,14 +63,14 @@ civilian-simulation-anonymized/
 │   └── api.py                   # LLM proxy server
 ├── evaluate_runs.py             # Main evaluation script
 ├── evaluate_by_difficulty.py    # Per-spawn-difficulty breakdown
-└── SimulationLogs/              # Run output (auto-created)
+└── Logs/                        # Run output (auto-created)
 ```
 
 **Map naming convention:**
 | Scene suffix | Meaning |
 |---|---|
 | `_rand` | Waypoint names are randomized strings (default for experiments) |
-| *(none)* | Waypoint names are sequential integers (e.g. `0`, `1`, `2`) |
+| *(none)* | Waypoint names follow order of placement (e.g. `0`, `1`, `2`) |
 
 ---
 
@@ -103,7 +103,6 @@ python api.py \
 **Routing logic:**
 - Requests include a `server` field (1, 2, or 3) that maps directly to `--server1/2/3`.
 - Model names containing `gpt` are routed to the OpenAI API instead.
-- Models containing `thinking` in their name have `enable_thinking: true` injected automatically; all others get `enable_thinking: false`.
 - Failed requests are retried up to 3 times with exponential backoff (2s, 4s, 8s) on 5xx errors.
 
 ### 3.2 Connecting a vLLM Backend
@@ -141,20 +140,9 @@ Models are selected via the **`LLMModelConfig`** component, which is inherited b
 
 | Inspector Label | Enum Value | `--served-model-name` (must match vLLM) |
 |---|---|---|
-| Qwen 2.5 VL 7B (int4) | `qwen2_5_vl_7b_int4` | `qwen2_5_vl_7b_int4` |
-| Qwen 2 VL 72B (int4) | `qwen2_vl_72b_int4` | `qwen2_vl_72b_int4` |
-| Qwen 2.5 VL 72B (int4) | `qwen2_5_vl_72b_int4` | `qwen2_5_vl_72b_int4` |
 | Qwen 3 VL 30B Instruct (fp8) | `qwen3_vl_30b_instruct_fp8` | `qwen3_vl_30b_instruct_fp8` |
-| Qwen 3 VL 30B Instruct | `qwen3_vl_30b_instruct` | `qwen3_vl_30b_instruct` |
-| Qwen 3 VL 30B Thinking (fp8) | `qwen3_vl_30b_thinking_fp8` | `qwen3_vl_30b_thinking_fp8` |
-| Qwen 3 VL 30B Thinking | `qwen3_vl_30b_thinking` | `qwen3_vl_30b_thinking` |
-| Qwen 3.5 27B | `qwen3_5_27b` | `qwen3_5_27b` |
 | Gemma 3 27B | `gemma3_27b` | `gemma3_27b` |
-| Gemma 3 27B (fp8) | `gemma3_27b_fp8` | `gemma3_27b_fp8` |
-| GPT-4o | `gpt_4o` | *(OpenAI API)* |
-| GPT-4o mini | `gpt_4o_mini` | *(OpenAI API)* |
-| GPT-5.4 | `gpt_5_4` | *(OpenAI API, Responses endpoint)* |
-| GPT-5.4 mini | `gpt_5_4_mini` | *(OpenAI API, Responses endpoint)* |
+| GPT-5.4 | `gpt_5_4` | *(OpenAI API)* |
 
 ### Server Target
 
@@ -210,18 +198,6 @@ A batch run sweeps a cartesian product of all selected options (modalities, temp
 5. Press **Play** and click the button.
 
 The batch runner skips already-completed runs and resumes partial ones (it deletes the last incomplete episode folder and re-runs from there).
-
-### Batch Ablation Axes
-
-| Header | Options |
-|---|---|
-| **Batch – Communication Modalities** | NarrowcastConcise, NarrowcastDetailed, Broadcast1, Broadcast3, Broadcast5 |
-| **Batch – Operator Temperature** | 0.2, 0.7, 1.0 |
-| **Batch – Operator History** | With / Without |
-| **Batch – Civilian History** | With / Without |
-| **Batch – Operator Image Input** | With / Without |
-| **Batch – Civilian Image Input** | With / Without |
-| **Batch – Operator Text Input** | Standard (position data only), Graph (position data + full waypoint graph) |
 
 ---
 
@@ -366,19 +342,22 @@ Wall and obstacle objects must be set up correctly for occlusion to work:
 
 ### Output Location
 
-All logs are saved to `SimulationLogs/<RunName>/` relative to the project root.
+All logs are saved to `Logs/<RunName>/` relative to the project root.
 
 ### Folder Structure
 
 ```
-SimulationLogs/
+Logs/
 └── nc-c-easy_1_rand-qwen3_vl_30b_fp8-t0.7+gemma3_27b-t0.2-ophist-civhist-opimg-nocivimg/
     ├── run_config.json          # All settings at run start
     ├── console.log              # Full Unity console output
     ├── Episode_01/
-    │   ├── episode_log.csv      # Turn-by-turn data for all entities
-    │   ├── topdown/             # Top-down snapshots per turn
-    │   ├── Civilian_A/          # Per-civilian POV snapshots
+    │   ├── episode_log.csv              # Turn-by-turn data for all entities
+    │   ├── topdown/                     # Top-down snapshots per turn
+    │   ├── Civilian_A_operator_view/    # Operator's POV per civilian (NarrowcastDetailed only)
+    │   ├── Civilian_B_operator_view/    #   (absent in NarrowcastConcise and Broadcast)
+    │   ├── broadcast_operator_view/     # Operator's broadcast POV (Broadcast mode only)
+    │   ├── Civilian_A/                  # Civilian POV snapshots (Broadcast mode only)
     │   └── Civilian_B/
     └── Episode_02/
         └── ...
@@ -392,7 +371,7 @@ SimulationLogs/
 
 | Segment | Examples |
 |---|---|
-| `{mode}` | `nc-c` (NarrowcastConcise), `nc-d` (NarrowcastDetailed), `broadcast-3` |
+| `{mode}` | `nc-c` (NarrowcastConcise), `nc-d` (NarrowcastDetailed), `bc-3` (Broadcast every 3 turns) |
 | `{map}` | `easy_1_rand`, `medium_1_rand`, `hard_1_rand-random` (suffix `-random` = random spawn) |
 | `{op_model}-t{op_temp}` | `qwen3_vl_30b_instruct_fp8-t0.7` |
 | `+{civ_model}-t{civ_temp}` | `+gemma3_27b-t0.2` |
@@ -413,12 +392,12 @@ Both scripts share the same run-name parser and accept the same `--filter` argum
 Processes all run folders in a directory and produces a single summary CSV, one row per run.
 
 ```bash
-python evaluate_runs.py SimulationLogs/
-python evaluate_runs.py SimulationLogs/ --filter "qwen3"
-python evaluate_runs.py SimulationLogs/ -f "narrowcast"
+python evaluate_runs.py Logs/
+python evaluate_runs.py Logs/ --filter "qwen3"
+python evaluate_runs.py Logs/ -f "narrowcast"
 ```
 
-Output: `SimulationLogs/0_evaluation_summary.csv`
+Output: `Logs/0_evaluation_summary.csv`
 
 The script parses run names automatically to extract all experimental conditions (model, map, modality, temperature, history, image input, graph text).
 
@@ -444,10 +423,10 @@ Breaks down the same metrics by civilian spawn difficulty, bucketing civilians b
 Requires the per-waypoint distance CSVs generated by the **Map Topology Analyzer** editor tool (see [Section 15](#15-editor-tools)).
 
 ```bash
-python evaluate_by_difficulty.py SimulationLogs/
-python evaluate_by_difficulty.py SimulationLogs/ --filter "qwen3"
-python evaluate_by_difficulty.py SimulationLogs/ --buckets 4 8
-python evaluate_by_difficulty.py SimulationLogs/ --topology-dir topology-analysis/
+python evaluate_by_difficulty.py Logs/
+python evaluate_by_difficulty.py Logs/ --filter "qwen3"
+python evaluate_by_difficulty.py Logs/ --buckets 4 8
+python evaluate_by_difficulty.py Logs/ --topology-dir topology-analysis/
 ```
 
 **Arguments:**
@@ -458,7 +437,7 @@ python evaluate_by_difficulty.py SimulationLogs/ --topology-dir topology-analysi
 | `--topology-dir` | `topology-analysis/` | Folder containing `*_distances.csv` files |
 | `--buckets LOW HIGH` | `4 7` | Distance thresholds: easy `< LOW`, medium `LOW–(HIGH-1)`, hard `≥ HIGH` |
 
-Output: `SimulationLogs/0_difficulty_analysis.csv` (or `0_difficulty_analysis_<filter>.csv` when filtered)
+Output: `Logs/0_difficulty_analysis.csv` (or `0_difficulty_analysis_<filter>.csv` when filtered)
 
 Each row has a `bucket` column (`easy (<4)`, `medium (4-6)`, `hard (7+)`) plus all the same metrics as `evaluate_runs.py` — `success_%`, `steps_mean`, `danger_%`, `op_rep_%`, `invalid_cmd_%`, etc. — computed over only the civilians in that spawn-distance bucket.
 
@@ -470,11 +449,11 @@ Each row has a `bucket` column (`easy (<4)`, `medium (4-6)`, `hard (7+)`) plus a
 
 ### Scenario Curator (`Tools > Scenario Curator`)
 
-A Unity EditorWindow for generating and reviewing spawn scenarios visually.
+A Unity EditorWindow for generating and reviewing spawn scenarios visually. **Only works with maps that use sequential waypoint names** (i.e. scenes without the `_rand` suffix).
 
 - Visualizes civilian and threat spawn positions on the map.
 - Saves scenarios to `SpawnScenarios/<mapname>.txt`.
-- Use to design new scenario sets before encoding them in `PredefinedScenarios.cs`.
+- Use to browse and validate candidate spawn configurations. Once you're happy with a set, copy the relevant entries from the `.txt` file into `PredefinedScenarios.cs` by hand — this keeps scenario authoring explicit and version-controlled.
 
 ### Map Topology Analyzer (`Tools > Map Topology Analyzer`)
 
@@ -517,7 +496,7 @@ In Play mode, right-click the **SimulationRules** component and choose **Capture
 4. Launch your vLLM server with `--served-model-name my_new_model`.
 5. Select the model in the Inspector on `OperatorBrainLLM` or `CivilianBrainLLM`.
 
-If the model name contains `gpt`, it routes to OpenAI instead of vLLM. If it contains `thinking`, `enable_thinking: true` is injected and `max_completion_tokens` is set to 4096.
+If the model name contains `gpt`, it routes to OpenAI instead of vLLM.
 
 ---
 
@@ -542,7 +521,7 @@ If the model name contains `gpt`, it routes to OpenAI instead of vLLM. If it con
 | Wrong model being used | Server target mismatch | Check `Server Target` on each brain component matches the server running your model |
 | vLLM returns 404 | `--served-model-name` mismatch | The model name sent by Unity must exactly match `--served-model-name` on the vLLM server |
 | Run folder not created | Proxy unreachable | Confirm proxy is running at `127.0.0.1:1234`; check Unity console for LLM errors |
-| Batch skips a run | Run folder already complete | Delete the folder in `SimulationLogs/` to rerun it |
+| Batch skips a run | Run folder already complete | Delete the folder in `Logs/` to rerun it |
 | Operator loops / max turns hit | History context overflow | Enable `Max History Turns` (e.g. 5) to trim older turns from memory |
-| `evaluate_runs.py` ignores a folder | Wrong folder name prefix | Folder name must start with `narrowcast-`, `broadcast-N`, or `randomwalk-` |
+| `evaluate_runs.py` ignores a folder | Wrong folder name prefix | Folder name must start with `nc-c-`, `nc-d-`, or `bc-N-` |
 | Sequential bias in operator commands | Integer waypoint names | Use `_rand` scene variants for experiments |

@@ -253,13 +253,8 @@ async def generate(req: GenerateRequest):
         "top_p": top_p,
         "top_k": top_k,
     }
-    if "thinking" in (model or "").lower():
-        payload["max_completion_tokens"] = 4096
-    elif max_tokens is not None:
+    if max_tokens is not None:
         payload["max_completion_tokens"] = max_tokens
-
-    if "thinking" in (model or "").lower():
-        payload["chat_template_kwargs"] = {"enable_thinking": True}
 
     if DEBUG_PRINT_PAYLOAD:
         print(f"\n{'─'*60} PAYLOAD DUMP {'─'*60}")
