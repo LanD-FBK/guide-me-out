@@ -10,8 +10,6 @@ UserSettings/
 MemoryCaptures/
 Snapshots/
 
-Builds/
-
 # === IDE / Editor specific ===
 .vscode/
 *.code-workspace
@@ -32,13 +30,11 @@ Thumbs.db
 *.svd
 *.pdb
 *.tmp
-*.meta
 
 # === Crash/Profiler dumps ===
 *.log
 
 # === Runtime / editor tool outputs ===
-SimulationLogs/
 SpawnScenarios/
 topology-analysis/
 Scenarios' starting positions/
@@ -47,12 +43,17 @@ Scenarios' starting positions/
 __pycache__/
 *.pyc
 *.pyo
+.env
+*.env
 
 # === Unity build outputs ===
+Builds/
+[Bb]uild/
 ExportedObj/
 *.apk
 *.aab
 *.app
+*.unitypackage
 
 # === Visual Studio ===
 .vs/
