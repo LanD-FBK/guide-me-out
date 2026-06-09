@@ -100,10 +100,14 @@ For full configuration details, see [DOCUMENTATION.md](DOCUMENTATION.md).
 ## Citation
 
 ```bibtex
-@inproceedings{gonella2025guidemeout,
-  title     = {Guide Me Out: A Framework to Benchmark VLM Operators Communication in Crisis Scenarios},
-  author    = {Gonella, Giacomo and Menini, Stefano and Guerini, Marco},
-  year      = {2025}
+@misc{gonella2026guideoutframeworkbenchmark,
+      title={Guide Me Out: A Framework to Benchmark VLM Operators Communication in Crisis Scenarios}, 
+      author={Giacomo Gonella and Stefano Menini and Marco Guerini},
+      year={2026},
+      eprint={2606.09428},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2606.09428}, 
 }
 ```
 
