@@ -8673,7 +8673,7 @@ MonoBehaviour:
   OperatorWithFullGraphBFS: 0
   OperatorWithTwoHopGraph: 0
   autoGenerateRunName: 1
-  mapType: 11
+  mapType: 8
   randomWaypointNames: 0
   customRunName: 
   useFixedScenarios: 1

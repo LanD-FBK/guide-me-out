@@ -5004,8 +5004,8 @@ MonoBehaviour:
   OperatorWithFullGraphBFS: 0
   OperatorWithTwoHopGraph: 0
   autoGenerateRunName: 1
-  mapType: 7
-  randomWaypointNames: 1
+  mapType: 2
+  randomWaypointNames: 0
   customRunName: 
   useFixedScenarios: 1
   scenarios:

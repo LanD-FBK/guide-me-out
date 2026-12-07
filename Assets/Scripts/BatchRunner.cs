@@ -17,6 +17,9 @@ public class BatchModalityConfig
     public bool broadcast3 = false;
     public bool broadcast5 = false;
 
+    [Tooltip("LLM-free baseline: no operator, civilians move to a random adjacent waypoint each turn.")]
+    public bool randomWalk = false;
+
     public List<(SimulationRules.CommunicationMode mode, int interval)> GetSelectedModes()
     {
         var modes = new List<(SimulationRules.CommunicationMode, int)>();
@@ -31,6 +34,8 @@ public class BatchModalityConfig
             modes.Add((SimulationRules.CommunicationMode.Broadcast, 3));
         if (broadcast5)
             modes.Add((SimulationRules.CommunicationMode.Broadcast, 5));
+        if (randomWalk)
+            modes.Add((SimulationRules.CommunicationMode.RandomWalk, 1));
 
         return modes;
     }

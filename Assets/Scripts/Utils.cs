@@ -56,7 +56,7 @@ public static class Utils
                 req.uploadHandler = new UploadHandlerRaw(body);
                 req.downloadHandler = new DownloadHandlerBuffer();
                 req.SetRequestHeader("Content-Type", "application/json");
-                req.timeout = 120;
+                req.timeout = 600;  // high-effort reasoning models can take minutes per call
 
                 yield return req.SendWebRequest();
 
@@ -304,6 +304,29 @@ public static class Utils
         }
         
         return trimmed;
+    }
+
+    /// <summary>
+    /// Splits a "<think>reasoning</think>answer" response into answer and reasoning.
+    /// Thinking models (vLLM) and the proxy's reasoning summaries (OpenAI) both use this format.
+    /// Returns the answer; reasoning is null when the response has no </think> tag.
+    /// If the model was cut off before answering, the full response is returned as the answer.
+    /// </summary>
+    public static string SplitThinking(string response, out string reasoning)
+    {
+        reasoning = null;
+        if (string.IsNullOrEmpty(response)) return response;
+
+        const string openTag = "<think>";
+        const string closeTag = "</think>";
+        int idx = response.IndexOf(closeTag, StringComparison.OrdinalIgnoreCase);
+        if (idx < 0) return response;
+
+        reasoning = response.Substring(0, idx).Trim();
+        if (reasoning.StartsWith(openTag, StringComparison.OrdinalIgnoreCase))
+            reasoning = reasoning.Substring(openTag.Length).Trim();
+        string answer = response.Substring(idx + closeTag.Length).Trim();
+        return string.IsNullOrWhiteSpace(answer) ? response : answer;
     }
 
     /// <summary>

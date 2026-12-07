@@ -148,13 +148,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b52c42ef1066748399cfe3f927bf8967, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MultiSceneLauncher
-  runEasy1Rand: 1
-  runMedium1Rand: 1
-  runHard1Rand: 1
+  runEasy1: 1
   runEasy2: 1
   runEasy3: 1
+  runMedium1: 1
   runMedium2: 1
   runMedium3: 1
+  runHard1: 1
   runHard2: 1
   runHard3: 1
   overrideModelSettings: 1
@@ -167,20 +167,25 @@ MonoBehaviour:
   threatMoveProbability: 0.3
   overrideHistoryTrim: 1
   maxHistoryTurns: 0
+  overrideScenarioSet: 1
+  scenarioSet: 0
+  repetitionsPerScenario: 2
+  maxEpisodes: 100
   overrideBatchConfig: 1
   batchModalities:
     narrowcastConcise: 1
-    narrowcastDetailed: 0
+    narrowcastDetailed: 1
     broadcast1: 1
     broadcast3: 1
     broadcast5: 1
+    randomWalk: 1
   batchImage:
-    operatorNoImage: 1
-    operatorWithImage: 0
+    operatorNoImage: 0
+    operatorWithImage: 1
     civilianNoImage: 0
     civilianWithImage: 1
   batchText:
-    operatorWithText: 0
+    operatorWithText: 1
     operatorWithGraph: 0
   batchHistory:
     operatorWithoutHistory: 0

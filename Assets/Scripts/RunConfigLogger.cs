@@ -224,6 +224,8 @@ public static class RunConfigLogger
                 return "broadcast";
             case SimulationRules.CommunicationMode.NarrowcastDetailed:
                 return "nc-d";
+            case SimulationRules.CommunicationMode.RandomWalk:
+                return "randomwalk";
             case SimulationRules.CommunicationMode.NarrowcastConcise:
             default:
                 return "nc-c";

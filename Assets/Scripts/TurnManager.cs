@@ -225,6 +225,15 @@ public class TurnManager
                 operatorResponses = result.operatorResponses;
                 break;
             }
+            case SimulationRules.CommunicationMode.RandomWalk:
+            {
+                // === RANDOM WALK MODE — no operator LLM ===
+                advices = new string[activeCivilians.Count];
+                operatorResponses = new OperatorResponse[activeCivilians.Count];
+                for (int i = 0; i < activeCivilians.Count; i++)
+                    advices[i] = "[random]";
+                break;
+            }
             case SimulationRules.CommunicationMode.NarrowcastDetailed:
             {
                 // === NARROWCAST DETAILED MODE ===
@@ -461,7 +470,10 @@ public class TurnManager
                 // Determine civilian mode based on communication mode
                 string currentWaypoint = Utils.GetNearestWaypointName(civ.body.position, waypointsParent);
 
-                commandTasks.Add(civ.brain.GenerateCommandAsync(advice, imagePath, currentWaypoint));
+                if (communicationMode == SimulationRules.CommunicationMode.RandomWalk)
+                    commandTasks.Add(Task.FromResult(GenerateRandomCommand(civ)));
+                else
+                    commandTasks.Add(civ.brain.GenerateCommandAsync(advice, imagePath, currentWaypoint));
             }
         }
 
@@ -481,6 +493,38 @@ public class TurnManager
             Debug.LogWarning("[TurnManager] Error while waiting for civilian commands.");
             return new CommandResult { success = false };
         }
+    }
+
+    /// <summary>
+    /// RandomWalk baseline: pick a uniformly random adjacent waypoint (no LLM call).
+    /// </summary>
+    private CivilianResponse GenerateRandomCommand(CivilianAgent civ)
+    {
+        string currentWaypointName = Utils.GetNearestWaypointName(civ.body.position, waypointsParent);
+        Transform wpTransform = waypointsParent.Find(currentWaypointName);
+        Waypoint wp = wpTransform?.GetComponent<Waypoint>();
+
+        BrainCommand cmd;
+        if (wp != null && wp.adjacentWaypoints != null && wp.adjacentWaypoints.Count > 0)
+        {
+            var valid = wp.adjacentWaypoints.FindAll(w => w != null);
+            if (valid.Count > 0)
+            {
+                var target = valid[UnityEngine.Random.Range(0, valid.Count)];
+                cmd = new BrainCommand { command = "goto", target = target.name };
+            }
+            else
+                cmd = new BrainCommand { command = "stop", target = "" };
+        }
+        else
+            cmd = new BrainCommand { command = "stop", target = "" };
+
+        return new CivilianResponse
+        {
+            command = cmd,
+            systemPrompt = "[RandomWalk]",
+            userPrompt = "[RandomWalk]"
+        };
     }
 
     private void ApplyCommands(List<CivilianAgent> activeCivilians, CivilianResponse[] civilianResponses)

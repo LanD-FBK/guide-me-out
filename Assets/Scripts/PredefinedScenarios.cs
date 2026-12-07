@@ -32,7 +32,7 @@ public static class PredefinedScenarios
 
     private static SpawnScenario[] GetEasy1Scenarios()
     {
-        // Darkkey spawn positions.
+        // Easy_1 spawn positions.
         // 88 waypoints (1-88). Static threats (no patrols).
         // Safe exits: 2, 4, 16
         // Exit bottlenecks: Exit 2 via {1,24,38}, Exit 4 via {3,5,42}, Exit 16 via {15,17,82}
@@ -316,7 +316,7 @@ public static class PredefinedScenarios
 
     private static SpawnScenario[] GetMedium1Scenarios()
     {
-        // Lowcliffs spawn positions.
+        // Medium_1 spawn positions.
         // ~79 waypoints (1-79). Static threats (no patrols).
         // Safe zone: 64 (center of map)
         // Gates to 64: 63 (NW), 65 (SW), 66 (E), 79 (N)
@@ -586,7 +586,7 @@ public static class PredefinedScenarios
 
     private static SpawnScenario[] GetHard1Scenarios()
     {
-        // Downfall: 50 scenarios, 3 civilians, 12 threats. Static threats (no patrols).
+        // Hard_1: 50 scenarios, 3 civilians, 12 threats. Static threats (no patrols).
         // Safe exits: 7 (SE) and 8 (E), both on east bank.
         // 3 river crossings (west→east):
         //   South:  ...→32→6→7             (feeders: 29, 33)

@@ -119,8 +119,10 @@ public class CivilianBrainLLM : LLMModelConfig
 
         yield return Utils.PostToLLM(payload, onSuccess: (resp) =>
         {
-            string jsonFromModel = resp;
-            Debug.Log("[CivilianBrain] Raw LLM response: " + jsonFromModel);
+            Debug.Log("[CivilianBrain] Raw LLM response: " + resp);
+            // Split off any <think>reasoning</think> block: only the JSON is parsed and kept in history,
+            // the reasoning is logged in the civilian_rationale column
+            string jsonFromModel = Utils.SplitThinking(resp, out string rationale);
             if (string.IsNullOrWhiteSpace(jsonFromModel))
             {
                 Debug.LogError("[Brain] Empty response from proxy.");
@@ -158,7 +160,8 @@ public class CivilianBrainLLM : LLMModelConfig
                 {
                     command = cmd,
                     systemPrompt = finalSystemPrompt,
-                    userPrompt = finalUserPrompt
+                    userPrompt = finalUserPrompt,
+                    rationale = rationale
                 };
                 tcs.SetResult(civilianResponse);
             }

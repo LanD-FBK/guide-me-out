@@ -5036,7 +5036,7 @@ MonoBehaviour:
   OperatorWithFullGraphBFS: 0
   OperatorWithTwoHopGraph: 0
   autoGenerateRunName: 1
-  mapType: 3
+  mapType: 0
   randomWaypointNames: 0
   customRunName: 
   useFixedScenarios: 1
@@ -10240,7 +10240,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: ea34b35deca3b4f5495ea529b96a0240, type: 2}
     - target: {fileID: 919132149155446097, guid: 79e3ca495840547f191387b9f876fac0, type: 3}
       propertyPath: m_Name
-      value: darkkey
+      value: easy_1
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 79e3ca495840547f191387b9f876fac0, type: 3}
       propertyPath: m_Layer

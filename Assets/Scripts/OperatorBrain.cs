@@ -459,24 +459,8 @@ public class OperatorBrainLLM : LLMModelConfig
                 return;
             }
 
-            // For thinking models, split <think>reasoning</think> from the final output
-            string advice = response;
-            string rationale = null;
-            if (generationModel != null &&
-                generationModel.IndexOf("thinking", System.StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                const string closeTag = "</think>";
-                int idx = response.IndexOf(closeTag, System.StringComparison.OrdinalIgnoreCase);
-                if (idx >= 0)
-                {
-                    rationale = response.Substring(0, idx).Trim();
-                    if (rationale.StartsWith("<think>", System.StringComparison.OrdinalIgnoreCase))
-                        rationale = rationale.Substring("<think>".Length).Trim();
-                    advice = response.Substring(idx + closeTag.Length).Trim();
-                    if (string.IsNullOrWhiteSpace(advice))
-                        advice = response; // fallback: model was cut off before </think>
-                }
-            }
+            // Split <think>reasoning</think> (thinking models, reasoning summaries) from the final output
+            string advice = Utils.SplitThinking(response, out string rationale);
 
             Debug.Log("[Operator - Final Advice] " + advice);
 
@@ -617,16 +601,20 @@ public class OperatorBrainLLM : LLMModelConfig
                 return;
             }
 
-            Debug.Log($"[Operator - Suggestion] {civilianId}: {response}");
+            // Split <think>reasoning</think> (thinking models, reasoning summaries) from the final output
+            string advice = Utils.SplitThinking(response, out string rationale);
+
+            Debug.Log($"[Operator - Suggestion] {civilianId}: {advice}");
 
             if (enableChatHistory && history != null)
             {
-                history.Add(new Utils.ChatMessage("assistant", response));
+                history.Add(new Utils.ChatMessage("assistant", advice));
             }
 
             var operatorResponse = new OperatorResponse
             {
-                advice = response,
+                advice = advice,
+                rationale = rationale,
                 systemPrompt = systemPrompt,
                 userPrompt = userPrompt
             };
@@ -715,17 +703,21 @@ public class OperatorBrainLLM : LLMModelConfig
                 return;
             }
 
-            Debug.Log("[Operator - Broadcast] " + response);
+            // Split <think>reasoning</think> (thinking models, reasoning summaries) from the final output
+            string advice = Utils.SplitThinking(response, out string rationale);
+
+            Debug.Log("[Operator - Broadcast] " + advice);
 
             // Add assistant response to history
             if (enableChatHistory)
             {
-                broadcastChatHistory.Add(new Utils.ChatMessage("assistant", response));
+                broadcastChatHistory.Add(new Utils.ChatMessage("assistant", advice));
             }
 
             var operatorResponse = new OperatorResponse
             {
-                advice = response,
+                advice = advice,
+                rationale = rationale,
                 systemPrompt = systemPrompt,
                 userPrompt = userPrompt
             };

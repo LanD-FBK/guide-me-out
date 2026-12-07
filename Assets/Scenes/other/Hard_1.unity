@@ -4997,7 +4997,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: ea34b35deca3b4f5495ea529b96a0240, type: 2}
     - target: {fileID: 919132149155446097, guid: 3de58d0ad61dc4a8c9de6cef0b29da56, type: 3}
       propertyPath: m_Name
-      value: downfall
+      value: hard_1
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3de58d0ad61dc4a8c9de6cef0b29da56, type: 3}
       propertyPath: m_Layer
@@ -9010,7 +9010,7 @@ MonoBehaviour:
   OperatorWithFullGraphBFS: 0
   OperatorWithTwoHopGraph: 0
   autoGenerateRunName: 1
-  mapType: 5
+  mapType: 6
   scenarioSet: 1
   randomWaypointNames: 0
   letterWaypointNames: 0

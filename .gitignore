@@ -35,6 +35,8 @@ Thumbs.db
 *.log
 
 # === Runtime / editor tool outputs ===
+SimulationLogs/
+evaluation/
 SpawnScenarios/
 topology-analysis/
 Scenarios' starting positions/

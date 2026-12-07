@@ -13,9 +13,13 @@ using System.IO;
 public class SimulationRules : MonoBehaviour
 {
     public enum MapType { easy_1, easy_2, easy_3, medium_1, medium_2, medium_3, hard_1, hard_2, hard_3 }
-    public enum CommunicationMode { NarrowcastConcise, NarrowcastDetailed, Broadcast }
+    // RandomWalk is appended last to keep the serialized values of the other modes stable.
+    public enum CommunicationMode { NarrowcastConcise, NarrowcastDetailed, Broadcast, RandomWalk }
     public enum ThreatMovementMode { Static, Moving }
     public enum OperatorTextMode { Standard, Graph }
+    // Full: every predefined scenario of the map. Subsample10: 10 of them per map
+    // (2 Easy + 6 Medium + 2 Hard), see PredefinedScenariosSubsample.cs.
+    public enum ScenarioSet { Full, Subsample10 }
 
     [Header("References")]
     public Transform civiliansParent;
@@ -32,9 +36,22 @@ public class SimulationRules : MonoBehaviour
     public bool Broadcast3 = false;
     public bool Broadcast5 = false;
 
+    [Tooltip("LLM-free baseline: no operator, civilians move to a random adjacent waypoint each turn.")]
+    public bool RandomWalk = false;
+
+    [Header("Batch - Operator Image Input")]
+    public bool OperatorNoImage = false;
+    public bool OperatorWithImage = true;
+
     [Header("Batch - Operator Text Input")]
+    [Tooltip("Standard: position data only (current/adjacent/safe/threat waypoints).")]
     public bool OperatorWithText = true;
+    [Tooltip("Graph: the same position data plus the full waypoint graph.")]
     public bool OperatorWithGraph = false;
+
+    [Header("Batch - Civilian Image Input")]
+    public bool CivilianNoImage = false;
+    public bool CivilianWithImage = true;
 
     [Header("Batch - Operator Temperature")]
     public bool Temp02 = false;
@@ -53,14 +70,6 @@ public class SimulationRules : MonoBehaviour
     [Tooltip("Max turns to keep in history for both operator and civilians (0 = unlimited).")]
     public int maxHistoryTurns = 0;
 
-    [Header("Batch - Operator Image Input")]
-    public bool OperatorNoImage = false;
-    public bool OperatorWithImage = true;
-
-    [Header("Batch - Civilian Image Input")]
-    public bool CivilianNoImage = false;
-    public bool CivilianWithImage = true;
-
     [Header("Run Name")]
     [Tooltip("If true, generates run name automatically based on settings.")]
     public bool autoGenerateRunName = true;
@@ -74,6 +83,8 @@ public class SimulationRules : MonoBehaviour
     [Header("Spawn Scenarios")]
     [Tooltip("If true, uses predefined spawn scenarios instead of random positions")]
     public bool useFixedScenarios = true;
+    [Tooltip("Which predefined scenarios to load: all of them, or the 10-scenario subsample.")]
+    public ScenarioSet scenarioSet = ScenarioSet.Full;
     [Tooltip("Array of predefined spawn scenarios")]
     public SpawnScenario[] scenarios = new SpawnScenario[20];
     [Tooltip("Number of times to repeat each scenario")]
@@ -364,7 +375,7 @@ public class SimulationRules : MonoBehaviour
             CivilianBrainLLM civilianBrain = _civilians.Count > 0 ? _civilians[0].brain : null;
 
             string runName = autoGenerateRunName
-                ? RunNameGenerator.Generate(communicationMode, broadcastInterval, mapType, useFixedScenarios, operatorBrain, civilianBrain, operatorReceivesImage, civilianReceivesImage, operatorTextMode, randomWaypointNames, maxHistoryTurns, threatMovementMode, threatMoveProbability)
+                ? RunNameGenerator.Generate(communicationMode, broadcastInterval, mapType, useFixedScenarios, operatorBrain, civilianBrain, operatorReceivesImage, civilianReceivesImage, operatorTextMode, randomWaypointNames, maxHistoryTurns, threatMovementMode, threatMoveProbability, scenarioSet == ScenarioSet.Subsample10)
                 : customRunName;
             _pathBuilder.InitializeRun(runName, communicationMode == CommunicationMode.Broadcast);
             runFolder = _pathBuilder.RunFolder;
@@ -645,7 +656,7 @@ public class SimulationRules : MonoBehaviour
             communicationMode, broadcastInterval, mapType, useFixedScenarios,
             operatorBrain, civilianBrain,
             operatorReceivesImage, civilianReceivesImage, operatorTextMode,
-            randomWaypointNames, maxHistoryTurns, threatMovementMode, threatMoveProbability);
+            randomWaypointNames, maxHistoryTurns, threatMovementMode, threatMoveProbability, scenarioSet == ScenarioSet.Subsample10);
 
         string baseFolder = _pathBuilder.GetLogsBasePath();
         string expectedRunFolder = Path.Combine(baseFolder, runName);
@@ -707,6 +718,7 @@ public class SimulationRules : MonoBehaviour
             broadcast1 = Broadcast1,
             broadcast3 = Broadcast3,
             broadcast5 = Broadcast5,
+            randomWalk = RandomWalk,
         };
 
         var temperatures = new BatchTemperatureConfig
@@ -852,12 +864,14 @@ public class SimulationRules : MonoBehaviour
     // ---------- Predefined Scenarios ----------
 
     private MapType _lastMapType = (MapType)(-1);
+    private ScenarioSet _lastScenarioSet;
 
     void OnValidate()
     {
-        if (_lastMapType != mapType)
+        if (_lastMapType != mapType || _lastScenarioSet != scenarioSet)
         {
             _lastMapType = mapType;
+            _lastScenarioSet = scenarioSet;
             LoadPredefinedScenarios();
         }
     }
@@ -865,8 +879,10 @@ public class SimulationRules : MonoBehaviour
     [ContextMenu("Reload Predefined Scenarios")]
     public void LoadPredefinedScenarios()
     {
-        scenarios = PredefinedScenarios.GetScenariosForMap(mapType);
-        Debug.Log($"[SIM] Loaded {scenarios.Length} predefined scenarios for {mapType} map.");
+        scenarios = scenarioSet == ScenarioSet.Subsample10
+            ? PredefinedScenariosSubsample.GetScenariosForMap(mapType)
+            : PredefinedScenarios.GetScenariosForMap(mapType);
+        Debug.Log($"[SIM] Loaded {scenarios.Length} predefined scenarios for {mapType} map (set: {scenarioSet}).");
     }
 
     /// <summary>

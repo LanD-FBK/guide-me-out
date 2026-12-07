@@ -5149,7 +5149,7 @@ MonoBehaviour:
   OperatorWithFullGraphBFS: 0
   OperatorWithTwoHopGraph: 0
   autoGenerateRunName: 1
-  mapType: 8
+  mapType: 4
   randomWaypointNames: 0
   customRunName: 
   useFixedScenarios: 1

@@ -63,6 +63,7 @@ public class CivilianResponse
     public BrainCommand command;
     public string systemPrompt;
     public string userPrompt;
+    public string rationale;              // Civilian reasoning: <think> block (thinking models) or reasoning summary (OpenAI)
 }
 
 [System.Serializable]

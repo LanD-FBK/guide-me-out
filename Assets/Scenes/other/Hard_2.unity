@@ -6224,7 +6224,7 @@ MonoBehaviour:
   OperatorWithFullGraphBFS: 0
   OperatorWithTwoHopGraph: 0
   autoGenerateRunName: 1
-  mapType: 10
+  mapType: 7
   randomWaypointNames: 0
   customRunName: 
   useFixedScenarios: 1

@@ -8997,7 +8997,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: ea34b35deca3b4f5495ea529b96a0240, type: 2}
     - target: {fileID: 919132149155446097, guid: dee74b5d802e94d6d866d0263c65a50c, type: 3}
       propertyPath: m_Name
-      value: lowcliffs
+      value: medium_1
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: dee74b5d802e94d6d866d0263c65a50c, type: 3}
       propertyPath: m_Layer

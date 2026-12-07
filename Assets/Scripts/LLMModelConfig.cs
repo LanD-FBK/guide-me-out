@@ -12,6 +12,9 @@ public class LLMModelConfig : MonoBehaviour
         [InspectorName("Qwen 3 VL 30B Instruct (fp8)")]  qwen3_vl_30b_instruct_fp8,
         [InspectorName("Gemma 3 27B")]                    gemma3_27b,
         [InspectorName("GPT-5.4")]                        gpt_5_4,
+        [InspectorName("GPT-6 Luna")]                     gpt_6_luna,
+        [InspectorName("GPT-6 Luna (high reasoning)")]    gpt_6_luna_high,
+        [InspectorName("GPT-6 Luna (low reasoning)")]     gpt_6_luna_low,
     }
 
     public enum ServerTarget { Server1 = 1, Server2 = 2, Server3 = 3 }
@@ -22,6 +25,9 @@ public class LLMModelConfig : MonoBehaviour
         { ModelType.qwen3_vl_30b_instruct_fp8,  "qwen3_vl_30b_instruct_fp8" },
         { ModelType.gemma3_27b,                  "gemma3_27b" },
         { ModelType.gpt_5_4,                     "gpt-5.4" },
+        { ModelType.gpt_6_luna,                  "gpt-6-luna" },
+        { ModelType.gpt_6_luna_high,             "gpt-6-luna-high" },
+        { ModelType.gpt_6_luna_low,              "gpt-6-luna-low" },
     };
 
     // --- Inspector Fields ---

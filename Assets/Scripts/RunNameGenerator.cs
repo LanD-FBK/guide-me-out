@@ -5,6 +5,8 @@ using System.Collections.Generic;
 /// Format: modality-map-{opModel}-t{opTemp}+{civModel}-t{civTemp}-{opHist}-{civHist}-{opImg}-{civImg}[-graph]
 /// Example: nc-c-easy_1_rand-qwen3_30b_fp8-t0.7+gemma3_27b-t0.2-ophist-civhist-opimg-nocivimg-graph
 /// Broadcast example: bc-3-easy_1_rand-qwen3_30b_fp8-t0.7+gemma3_27b-t0.2-ophist-civhist-opimg-nocivimg
+/// Optional trailing segments: -trm{N}, -threats{pct}, -sub10 (ScenarioSet.Subsample10)
+/// RandomWalk uses a simplified name (no models): randomwalk-{map}[-random][-threats{pct}][-sub10]
 /// </summary>
 public static class RunNameGenerator
 {
@@ -21,13 +23,27 @@ public static class RunNameGenerator
         bool randomWaypointNames = false,
         int maxHistoryTurns = 0,
         SimulationRules.ThreatMovementMode threatMovementMode = SimulationRules.ThreatMovementMode.Static,
-        float threatMoveProbability = 0.5f)
+        float threatMoveProbability = 0.5f,
+        bool subsample10 = false)
     {
         var parts = new List<string>();
 
         // Modality
         switch (communicationMode)
         {
+            case SimulationRules.CommunicationMode.RandomWalk:
+            {
+                // Simplified name — no operator or civilian model is involved
+                string rwMap = mapType.ToString();
+                if (randomWaypointNames)
+                    rwMap += "_rand";
+                string rwRandom = useFixedScenarios ? "" : "-random";
+                string rwThreats = threatMovementMode == SimulationRules.ThreatMovementMode.Moving
+                    ? $"-threats{(int)(threatMoveProbability * 100)}"
+                    : "";
+                string rwSubsample = subsample10 ? "-sub10" : "";
+                return $"randomwalk-{rwMap}{rwRandom}{rwThreats}{rwSubsample}";
+            }
             case SimulationRules.CommunicationMode.Broadcast:
                 parts.Add($"bc-{broadcastInterval}");
                 break;
@@ -78,6 +94,10 @@ public static class RunNameGenerator
         // Threat movement (only flag when active)
         if (threatMovementMode == SimulationRules.ThreatMovementMode.Moving)
             parts.Add($"threats{(int)(threatMoveProbability * 100)}");
+
+        // Scenario subsample (only flag when active)
+        if (subsample10)
+            parts.Add("sub10");
 
         return string.Join("-", parts);
     }

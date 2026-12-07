@@ -5014,13 +5014,18 @@ MonoBehaviour:
   threatsParent: {fileID: 739667208}
   operatorBrain: {fileID: 1028283192}
   sceneCamera: {fileID: 1415698943}
-  NarrowcastConcise: 1
+  NarrowcastConcise: 0
   NarrowcastDetailed: 0
   Broadcast1: 0
   Broadcast3: 0
   Broadcast5: 0
+  RandomWalk: 1
+  OperatorNoImage: 0
+  OperatorWithImage: 1
   OperatorWithText: 1
   OperatorWithGraph: 0
+  CivilianNoImage: 0
+  CivilianWithImage: 1
   Temp02: 0
   Temp07: 1
   Temp10: 0
@@ -5029,15 +5034,12 @@ MonoBehaviour:
   CivilianNoHistory: 0
   CivilianWithHistory: 1
   maxHistoryTurns: 0
-  OperatorNoImage: 0
-  OperatorWithImage: 1
-  CivilianNoImage: 0
-  CivilianWithImage: 1
   autoGenerateRunName: 1
   mapType: 0
   randomWaypointNames: 1
   customRunName: 
   useFixedScenarios: 1
+  scenarioSet: 0
   scenarios:
   - civilianWaypoints:
     - 20
@@ -10249,7 +10251,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: ea34b35deca3b4f5495ea529b96a0240, type: 2}
     - target: {fileID: 919132149155446097, guid: 79e3ca495840547f191387b9f876fac0, type: 3}
       propertyPath: m_Name
-      value: darkkey
+      value: easy_1
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 79e3ca495840547f191387b9f876fac0, type: 3}
       propertyPath: m_Layer

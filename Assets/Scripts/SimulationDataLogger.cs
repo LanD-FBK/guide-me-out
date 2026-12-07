@@ -44,7 +44,7 @@ public class SimulationDataLogger
         try
         {
             File.WriteAllText(episodeCsvPath,
-                "episode,turn,entity_type,entity_id,x,y,z,state,waypoint,mode,reasoning_system_prompt,reasoning_user_prompt,rationale,operator_system_prompt,operator_user_prompt,advice,civilian_system_prompt,civilian_user_prompt,command,pov_image_path,topdown_image_path\n");
+                "episode,turn,entity_type,entity_id,x,y,z,state,waypoint,mode,reasoning_system_prompt,reasoning_user_prompt,rationale,operator_system_prompt,operator_user_prompt,advice,civilian_system_prompt,civilian_user_prompt,command,pov_image_path,topdown_image_path,civilian_rationale\n");
         }
         catch (Exception e)
         {
@@ -165,7 +165,7 @@ public class SimulationDataLogger
                         $"{EscapeCsv(civWpName)}," +
                         $"{EscapeCsv(mode)}," +
                         $",,,,,,,,,," +  // Empty: reasoning(sys,user,rationale), operator(sys,user,advice), civilian(sys,user,command), pov
-                        $"{EscapeCsv(topdownSnapshot)}";
+                        $"{EscapeCsv(topdownSnapshot)},";  // + empty civilian_rationale
                     
                     sw.WriteLine(line);
                 }
@@ -188,7 +188,7 @@ public class SimulationDataLogger
                             $"{pos.y:F3}," +
                             $"{pos.z:F3}," +
                             $",,,,,,,,,,,,," +  // Empty: state, waypoint, mode, reasoning(sys,user,rationale), operator(sys,user,advice), civilian(sys,user,command), pov
-                            $"{EscapeCsv(topdownSnapshot)}";
+                            $"{EscapeCsv(topdownSnapshot)},";  // + empty civilian_rationale
                         
                         sw.WriteLine(line);
                     }
@@ -226,7 +226,7 @@ public class SimulationDataLogger
                     $"{pos.y:F3}," +
                     $"{pos.z:F3}," +
                     $",,,,,,,,,,,,," +  // Empty: state, waypoint, mode, reasoning(sys,user,rationale), operator(sys,user,advice), civilian(sys,user,command), pov
-                    $"{EscapeCsv(topdownSnapshot)}";
+                    $"{EscapeCsv(topdownSnapshot)},";  // + empty civilian_rationale
                 
                 sw.WriteLine(line);
             }
@@ -260,6 +260,7 @@ public class SimulationDataLogger
             string reasoningUserPrompt = "";
             string civilianSysPrompt = "";
             string civilianUserPrompt = "";
+            string civilianRationale = "";
 
             int activeIndex = activeCivilians.IndexOf(civ);
             if (activeIndex >= 0)
@@ -283,6 +284,7 @@ public class SimulationDataLogger
                 {
                     civilianSysPrompt = civilianResponses[activeIndex].systemPrompt ?? "";
                     civilianUserPrompt = civilianResponses[activeIndex].userPrompt ?? "";
+                    civilianRationale = civilianResponses[activeIndex].rationale ?? "";
 
                     // Extract command from CivilianResponse
                     if (civilianResponses[activeIndex].command != null)
@@ -321,7 +323,11 @@ public class SimulationDataLogger
 
             // POV image path - use operator view for narrowcast modes, civilian view for broadcast
             string povImagePath;
-            if (communicationMode == SimulationRules.CommunicationMode.Broadcast)
+            if (communicationMode == SimulationRules.CommunicationMode.RandomWalk)
+            {
+                povImagePath = ""; // No images captured in random walk mode
+            }
+            else if (communicationMode == SimulationRules.CommunicationMode.Broadcast)
             {
                 povImagePath = pathBuilder.GetCivilianSnapshotPath(episodeFolder, civ.id, turnCount);
             }
@@ -352,7 +358,8 @@ public class SimulationDataLogger
                 $"{EscapeCsv(civilianUserPrompt)}," +
                 $"{EscapeCsv(command)}," +
                 $"{EscapeCsv(povImagePath)}," +
-                $"{EscapeCsv(topdownSnapshot)}";
+                $"{EscapeCsv(topdownSnapshot)}," +
+                $"{EscapeCsv(civilianRationale)}";
 
             sw.WriteLine(line);
         }
@@ -366,6 +373,8 @@ public class SimulationDataLogger
                 return "broadcast";
             case SimulationRules.CommunicationMode.NarrowcastDetailed:
                 return "nc-d";
+            case SimulationRules.CommunicationMode.RandomWalk:
+                return "randomwalk";
             case SimulationRules.CommunicationMode.NarrowcastConcise:
             default:
                 return "nc-c";
@@ -392,7 +401,7 @@ public class SimulationDataLogger
                 $"{pos.y:F3}," +
                 $"{pos.z:F3}," +
                 $",,,,,,,,,,,,," +  // Empty: state, waypoint, mode, reasoning(sys,user,rationale), operator(sys,user,advice), civilian(sys,user,command), pov
-                $"{EscapeCsv(topdownSnapshot)}";
+                $"{EscapeCsv(topdownSnapshot)},";  // + empty civilian_rationale
             
             sw.WriteLine(line);
         }

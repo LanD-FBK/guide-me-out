@@ -21,13 +21,13 @@ using UnityEditor.SceneManagement;
 public class MultiSceneLauncher : MonoBehaviour
 {
     [Header("Scenes to Run")]
-    public bool runEasy1Rand = false;
-    public bool runMedium1Rand = false;
-    public bool runHard1Rand = false;
+    public bool runEasy1 = false;
     public bool runEasy2 = false;
     public bool runEasy3 = false;
+    public bool runMedium1 = false;
     public bool runMedium2 = false;
     public bool runMedium3 = false;
+    public bool runHard1 = false;
     public bool runHard2 = false;
     public bool runHard3 = false;
 
@@ -59,6 +59,14 @@ public class MultiSceneLauncher : MonoBehaviour
     [Tooltip("Max turns to keep in history for both operator and civilians (0 = unlimited).")]
     public int maxHistoryTurns = 5;
 
+    [Header("Scenario Set Override")]
+    [Tooltip("If true, the launcher sets the scenario set, repetitions and episode count in every loaded scene and reloads its scenarios.")]
+    public bool overrideScenarioSet = false;
+    [Tooltip("Subsample10 = 10 scenarios per map (2 Easy + 6 Medium + 2 Hard).")]
+    public SimulationRules.ScenarioSet scenarioSet = SimulationRules.ScenarioSet.Subsample10;
+    public int repetitionsPerScenario = 1;
+    public int maxEpisodes = 10;
+
     [Header("Batch Config Override")]
     [Tooltip("If true, the launcher replaces the batch configuration (modalities, image, text, history, temperature) in every loaded scene.")]
     public bool overrideBatchConfig = false;
@@ -84,27 +92,24 @@ public class MultiSceneLauncher : MonoBehaviour
 
     private static readonly (string path, string label)[] AllScenes = new[]
     {
-        ("Assets/Scenes/Easy_1_rand.unity",        "Easy 1 (rand)"),
-        ("Assets/Scenes/Medium_1_rand.unity",     "Medium 1 (rand)"),
-        ("Assets/Scenes/Hard_1_rand.unity",       "Hard 1 (rand)"),
+        ("Assets/Scenes/Easy_1_rand.unity",       "Easy 1 (rand)"),
         ("Assets/Scenes/Easy_2_rand.unity",       "Easy 2 (rand)"),
         ("Assets/Scenes/Easy_3_rand.unity",       "Easy 3 (rand)"),
+        ("Assets/Scenes/Medium_1_rand.unity",     "Medium 1 (rand)"),
         ("Assets/Scenes/Medium_2_rand.unity",     "Medium 2 (rand)"),
         ("Assets/Scenes/Medium_3_rand.unity",     "Medium 3 (rand)"),
+        ("Assets/Scenes/Hard_1_rand.unity",       "Hard 1 (rand)"),
         ("Assets/Scenes/Hard_2_rand.unity",       "Hard 2 (rand)"),
         ("Assets/Scenes/Hard_3_rand.unity",       "Hard 3 (rand)"),
     };
 
     private List<string> GetSelectedScenePaths()
     {
-        bool[] flags =
+        bool[] flags =   // same order as AllScenes
         {
-            runEasy1Rand,
-            runMedium1Rand,
-            runHard1Rand,
-            runEasy2, runEasy3,
-            runMedium2, runMedium3,
-            runHard2, runHard3,
+            runEasy1, runEasy2, runEasy3,
+            runMedium1, runMedium2, runMedium3,
+            runHard1, runHard2, runHard3,
         };
         var paths = new List<string>();
         for (int i = 0; i < flags.Length; i++)
@@ -156,6 +161,20 @@ public class MultiSceneLauncher : MonoBehaviour
         Debug.Log($"[Launcher] Overrode maxHistoryTurns = {maxHistoryTurns}");
     }
 
+    private void ApplyScenarioSetOverride()
+    {
+        if (!overrideScenarioSet) return;
+
+        var sim = SimulationRules.Instance;
+        if (sim == null) return;
+
+        sim.scenarioSet = scenarioSet;
+        sim.repetitionsPerScenario = repetitionsPerScenario;
+        sim.maxEpisodes = maxEpisodes;
+        sim.LoadPredefinedScenarios();  // scenarios are serialized in the scene; reload for the new set
+        Debug.Log($"[Launcher] Overrode scenarios — set: {scenarioSet}, repetitions: {repetitionsPerScenario}, episodes: {maxEpisodes}");
+    }
+
     private void ApplyBatchConfigOverride()
     {
         if (!overrideBatchConfig) return;
@@ -169,6 +188,7 @@ public class MultiSceneLauncher : MonoBehaviour
         sim.Broadcast1         = batchModalities.broadcast1;
         sim.Broadcast3         = batchModalities.broadcast3;
         sim.Broadcast5         = batchModalities.broadcast5;
+        sim.RandomWalk         = batchModalities.randomWalk;
 
         // ── Image input ──
         sim.OperatorNoImage   = batchImage.operatorNoImage;
@@ -235,6 +255,7 @@ public class MultiSceneLauncher : MonoBehaviour
             ApplyModelOverrides();
             ApplyThreatOverride();
             ApplyHistoryTrimOverride();
+            ApplyScenarioSetOverride();
             ApplyBatchConfigOverride();
 
             // Start the batch run with that scene's own settings
